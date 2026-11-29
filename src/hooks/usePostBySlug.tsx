@@ -1,34 +1,20 @@
+
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useMemo } from 'react'
 import { usePosts } from './usePosts'
-import { BlogPost } from '../types/Post'
 
 export function usePostBySlug(slug: string) {
+    const { posts, loading } = usePosts()
 
-    // pega posts do outro fetch
-    const { posts } = usePosts()
+    const post = useMemo(() => {
+        if (loading || !slug) return null
 
-    // cria espaco na memoria para o post individual
-    const [post, setPost] = useState<BlogPost | null>(null)
+        return posts.find(p => p.slug === slug) ?? null
+    }, [posts, slug, loading])
 
-    // loading appear, true: loading...
-    const [loading, setLoading] = useState(true)
-
-    useEffect(() => {
-
-        if (!slug) return
-
-        // localiza post por slug
-        let postFound = posts.find(p => p.slug === slug)
-
-        // preenche setPost com o post encontrado
-        setPost(postFound)
-
-        // para de carregar
-        setLoading(false)
-
-    }, [slug, posts])
-
-    return { post, loading }
+    return {
+        post,
+        loading: loading || !slug
+    }
 }
